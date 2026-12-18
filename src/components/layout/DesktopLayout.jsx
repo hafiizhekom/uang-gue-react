@@ -1,5 +1,6 @@
 import Sidebar from './Sidebar';
 import Header from './Header';
+import ChatAssistant from '../ChatAssistant';
 
 export default function DesktopLayout({ children }) {
   return (
@@ -11,6 +12,7 @@ export default function DesktopLayout({ children }) {
           {children}
         </main>
       </div>
+      <ChatAssistant />
     </div>
   );
 }
