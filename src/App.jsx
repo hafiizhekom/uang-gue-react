@@ -56,6 +56,7 @@ const Projects    = screen(() => import('./pages/DesktopScreen/Projects'),    ()
 
 // Mobile-only screen (tidak ada padanannya di desktop)
 const MasterMenu  = lazy(() => import('./pages/MobileScreen/MasterMenu'));
+const MobileChat  = lazy(() => import('./pages/MobileScreen/Chat'));
 
 // ─── Layout: Desktop pakai Sidebar+Header, Mobile tidak ──────────────────────
 import DesktopLayout from './components/layout/DesktopLayout';
@@ -91,8 +92,9 @@ export default function App() {
                 <Route path="/log"                       element={<UserLog />} />
                 <Route path="/projects"                 element={<Projects />} />
                 
-                {/* Mobile-only: Master menu list — redirect ke / kalau desktop */}
+                {/* Mobile-only: Master menu list & Chat — redirect ke / kalau desktop */}
                 <Route path="/master" element={mobile ? <MasterMenu /> : <Navigate to="/" />} />
+                <Route path="/chat" element={mobile ? <MobileChat /> : <Navigate to="/" />} />
                 <Route path="*" element={<div className="p-20 text-center font-black uppercase text-slate-300">404 - Not Found</div>} />
               </Routes>
             </Layout>

@@ -27,6 +27,16 @@ const navItems = [
     ),
   },
   {
+    label: 'Chat',
+    path: '/chat',
+    icon: (
+      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"
+          d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+      </svg>
+    ),
+  },
+  {
     label: 'Wallet',
     path: '/wallets',
     icon: (
@@ -78,20 +88,20 @@ export default function MobileLayout({ children }) {
 
   return (
     <div className="flex flex-col min-h-screen bg-slate-50 text-slate-900 font-sans">
-      <main className="flex-1 overflow-y-auto pb-20">
+      <main className={`flex-1 overflow-y-auto ${location.pathname === '/chat' ? 'pb-16' : 'pb-20'}`}>
         {children}
       </main>
 
       {/* ── BOTTOM NAVIGATION ── */}
       <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-100 z-40 safe-area-pb shadow-lg">
-        <div className="flex items-center justify-around px-2 py-2">
+        <div className="flex items-center justify-around px-1 py-2">
           {navItems.map((item) => {
             const active = isActive(item);
             return (
               <Link
                 key={item.path}
                 to={item.path}
-                className="flex flex-col items-center gap-1 px-3 py-1.5 rounded-2xl transition-all"
+                className="flex flex-col items-center gap-1 px-2 py-1.5 rounded-2xl transition-all"
               >
                 <span className={active ? 'text-emerald-500' : 'text-slate-400'}>
                   {item.icon}
@@ -106,7 +116,7 @@ export default function MobileLayout({ children }) {
           {/* MORE BUTTON */}
           <button
             onClick={() => setMoreModalOpen(true)}
-            className="flex flex-col items-center gap-1 px-3 py-1.5 rounded-2xl transition-all"
+            className="flex flex-col items-center gap-1 px-2 py-1.5 rounded-2xl transition-all"
           >
             <span className={isMoreActive || moreModalOpen ? 'text-emerald-500' : 'text-slate-400'}>
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
