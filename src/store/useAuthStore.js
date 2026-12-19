@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { useChatStore } from './useChatStore';
 
 export const useAuthStore = create((set) => ({
   user: JSON.parse(localStorage.getItem('user')) || null,
@@ -14,6 +15,7 @@ export const useAuthStore = create((set) => ({
     localStorage.removeItem('user');
     localStorage.removeItem('token');
     localStorage.removeItem('activeProject');
+    useChatStore.getState().resetSession();
     set({ user: null, token: null });
   }
 }))

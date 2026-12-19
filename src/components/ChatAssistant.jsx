@@ -1,167 +1,28 @@
 import { useState } from 'react';
-import axios from 'axios';
-
-const FIELD_LABELS = {
-  kind: 'Jenis Transaksi',
-  title: 'Judul',
-  amount: 'Nominal',
-  transaction_date: 'Tanggal',
-  master_outcome_category_id: 'Kategori',
-  master_outcome_type_id: 'Tipe Pengeluaran',
-  master_income_type_id: 'Tipe Pemasukan',
-  master_payment_id: 'Metode Pembayaran',
-  outcome_id: 'Parent Transaksi',
-};
+import { FIELD_LABELS, useChatStore } from '../store/useChatStore';
 
 export default function ChatAssistant() {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [messages, setMessages] = useState([
-    {
-      role: 'bot',
-      text: 'Halo! Ketik transaksi kamu, misal: "Kopi kenangan 28rb gopay" atau "Gaji 10jt masuk BCA".',
-    },
-  ]);
-  const [draft, setDraft] = useState(null);
-  const [isComplete, setIsComplete] = useState(false);
-  const [missingOptions, setMissingOptions] = useState({});
 
-  const submitText = async (text, draftOverride = null) => {
-    if (!text || loading) return;
-
-    setMessages((prev) => [...prev, { role: 'user', text }]);
-    setInput('');
-    setLoading(true);
-
-    try {
-      const { data } = await axios.post('/chat/extract', {
-        text,
-        draft: draftOverride ?? draft,
-      });
-      setDraft(data.transaction);
-      setIsComplete(Boolean(data.is_complete));
-      const opts = { ...(data.missing_options || {}) };
-      if ((data.missing_fields || []).includes('kind')) {
-        opts.kind = [
-          { id: 'outcome_flat', name: 'Pengeluaran' },
-          { id: 'outcome_parent', name: 'Pengeluaran Ber-detail' },
-          { id: 'income', name: 'Pemasukan' },
-          { id: 'outcome_detail', name: 'Detail Transaksi' },
-        ];
-      }
-      setMissingOptions(opts);
-
-      if (data.is_complete) {
-        setMessages((prev) => [
-          ...prev,
-          { role: 'bot', text: 'Transaksi sudah lengkap. Silakan konfirmasi di bawah:' },
-        ]);
-      } else {
-        const missingNames = (data.missing_fields || [])
-          .map((f) => FIELD_LABELS[f] || f)
-          .join(', ');
-        setMessages((prev) => [
-          ...prev,
-          {
-            role: 'bot',
-            text: `Masih kurang: ${missingNames}. Pilih opsi di bawah atau ketik langsung:`,
-          },
-        ]);
-      }
-    } catch (err) {
-      const msg = err.response?.data?.message || 'Gagal memproses pesan.';
-      setMessages((prev) => [...prev, { role: 'bot', text: msg }]);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const {
+    messages,
+    draft,
+    isComplete,
+    missingOptions,
+    loading,
+    saving,
+    submitText,
+    saveDraft,
+    resetDraft,
+  } = useChatStore();
 
   const sendMessage = (e) => {
     e.preventDefault();
-    submitText(input.trim());
-  };
-
-  const handleReset = () => {
-    setDraft(null);
-    setIsComplete(false);
-    setMissingOptions({});
-  };
-
-  const handleSave = async () => {
-    if (!draft || !isComplete || saving) return;
-    setSaving(true);
-    try {
-      if (draft.kind === 'income') {
-        await axios.post('/incomes', {
-          title: draft.title,
-          amount: draft.amount,
-          date: draft.transaction_date,
-          master_period_id: draft.master_period_id,
-          master_income_type_id: draft.master_income_type_id,
-          master_payment_id: draft.master_payment_id,
-          note: draft.note,
-        });
-      } else if (draft.kind === 'outcome_detail') {
-        await axios.post('/outcome-details', {
-          outcome_id: draft.outcome_id,
-          title: draft.title,
-          amount: draft.amount,
-          date: draft.transaction_date,
-          master_payment_id: draft.master_payment_id,
-          tags: draft.tag_ids,
-          note: draft.note,
-        });
-      } else if (draft.kind === 'outcome_parent') {
-        await axios.post('/outcomes', {
-          title: draft.title,
-          date: draft.transaction_date,
-          has_detail: true,
-          master_period_id: draft.master_period_id,
-          master_outcome_category_id: draft.master_outcome_category_id,
-          master_outcome_type_id: draft.master_outcome_type_id,
-          note: draft.note,
-        });
-      } else {
-        await axios.post('/outcomes', {
-          title: draft.title,
-          amount: draft.amount,
-          date: draft.transaction_date,
-          has_detail: false,
-          master_period_id: draft.master_period_id,
-          master_outcome_category_id: draft.master_outcome_category_id,
-          master_outcome_type_id: draft.master_outcome_type_id,
-          master_payment_id: draft.master_payment_id,
-          note: draft.note,
-        });
-      }
-
-      setMessages((prev) => [
-        ...prev,
-        { role: 'bot', text: '✅ Transaksi berhasil disimpan!' },
-      ]);
-      handleReset();
-    } catch (err) {
-      const msg = err.response?.data?.message || 'Gagal menyimpan transaksi.';
-      setMessages((prev) => [...prev, { role: 'bot', text: `❌ ${msg}` }]);
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const handleConnectTelegram = async () => {
-    try {
-      const res = await axios.post('/telegram/link-token');
-      if (res.data?.url) {
-        window.open(res.data.url, '_blank', 'noopener,noreferrer');
-      }
-    } catch {
-      setMessages((prev) => [
-        ...prev,
-        { role: 'bot', text: 'Gagal membuat link Telegram. Silakan coba lagi.' },
-      ]);
-    }
+    const trimmed = input.trim();
+    if (!trimmed || loading || saving) return;
+    setInput('');
+    submitText(trimmed);
   };
 
   return (
@@ -179,18 +40,10 @@ export default function ChatAssistant() {
           <div className="flex items-center justify-between bg-emerald-600 px-4 py-3 text-white">
             <span className="font-semibold">UangGue Assistant</span>
             <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={handleConnectTelegram}
-                className="rounded bg-white/15 px-2 py-0.5 text-xs hover:bg-white/25"
-                title="Hubungkan ke Bot Telegram"
-              >
-                Telegram
-              </button>
               {draft && (
                 <button
                   type="button"
-                  onClick={handleReset}
+                  onClick={resetDraft}
                   className="text-xs underline opacity-90 hover:opacity-100"
                 >
                   Reset
@@ -232,7 +85,7 @@ export default function ChatAssistant() {
                         <button
                           key={opt.id}
                           type="button"
-                          disabled={loading}
+                          disabled={loading || saving}
                           onClick={() =>
                             submitText(
                               `${FIELD_LABELS[field] || field}: ${opt.name}`,
@@ -262,7 +115,7 @@ export default function ChatAssistant() {
                   <button
                     type="button"
                     disabled={saving}
-                    onClick={handleSave}
+                    onClick={saveDraft}
                     className="rounded-lg bg-emerald-600 px-3 py-1.5 font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
                   >
                     {saving ? 'Menyimpan...' : 'Simpan'}
@@ -270,7 +123,7 @@ export default function ChatAssistant() {
                   <button
                     type="button"
                     disabled={saving}
-                    onClick={handleReset}
+                    onClick={resetDraft}
                     className="rounded-lg bg-slate-200 px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-300"
                   >
                     Batal
@@ -290,7 +143,7 @@ export default function ChatAssistant() {
             />
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || saving}
               className="rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
             >
               {loading ? '...' : 'Kirim'}
