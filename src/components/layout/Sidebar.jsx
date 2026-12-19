@@ -31,6 +31,8 @@ export default function Sidebar() {
   const isReportGroupActive = location.pathname.startsWith('/report');
   // Cek active state buat projects
   const isProjectsActive = location.pathname === '/projects';
+  // Cek active state buat telegram configuration
+  const isTelegramActive = location.pathname === '/configuration/telegram';
 
   const masterMenus = [
     { name: 'Period', path: '/master-period' },
@@ -76,49 +78,7 @@ export default function Sidebar() {
       </div>
       
       <nav className="flex-1 p-4 mt-4 overflow-y-auto no-scrollbar">
-        
-        {/* 1. CONFIGURATION GROUP */}
-        <div className="mb-6">
-          <p className="px-3 mb-2 text-[10px] font-black text-slate-600 uppercase tracking-[0.2em]">Configuration</p>
-          
-          {/* Master Data Dropdown */}
-          <button 
-            onClick={() => setOpenMaster(!openMaster)}
-            className={`w-full flex items-center justify-between p-3 rounded-xl transition-all outline-none mb-1 ${
-                location.pathname.startsWith('/master') ? 'bg-slate-800/40 text-white' : 'text-slate-500 hover:bg-slate-800'
-            }`}
-          >
-            <div className="flex items-center gap-3">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 7v10c0 2.21 3.58 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.58 4 8 4s8-1.79 8-4M4 7c0-2.21 3.58-4 8-4s8 1.79 8 4m0 5c0 2.21-3.58 4-8 4s-8-1.79-8-4" />
-              </svg>
-              <span className="text-xs font-black tracking-widest uppercase">Master Data</span>
-            </div>
-            <svg className={`w-4 h-4 transition-transform ${openMaster ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
-            </svg>
-          </button>
-
-          {openMaster && (
-            <div className="mt-1 mb-2 space-y-1 bg-slate-800/10 rounded-2xl py-2">
-              {masterMenus.map((sub) => (
-                <Link key={sub.path} to={sub.path} className={subMenuClass(sub.path)}>
-                  {sub.name}
-                </Link>
-              ))}
-            </div>
-          )}
-
-          {/* Wallets */}
-          <Link to="/wallets" className={menuClass(isWalletActive)}>
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-            </svg>
-            <span className="text-xs font-black tracking-widest uppercase">My Wallets</span>
-          </Link>
-        </div>
-
-        {/* 2. ACTIVITY GROUP */}
+        {/* 1. ACTIVITY GROUP */}
         <div>
           <p className="px-3 mb-2 text-[10px] font-black text-slate-600 uppercase tracking-[0.2em]">Activity</p>
           
@@ -193,6 +153,55 @@ export default function Sidebar() {
               ))}
             </div>
           )}
+        </div>
+
+        {/* 2. CONFIGURATION GROUP */}
+        <div className="mt-6">
+          <p className="px-3 mb-2 text-[10px] font-black text-slate-600 uppercase tracking-[0.2em]">Configuration</p>
+          
+          {/* Master Data Dropdown */}
+          <button 
+            onClick={() => setOpenMaster(!openMaster)}
+            className={`w-full flex items-center justify-between p-3 rounded-xl transition-all outline-none mb-1 ${
+                location.pathname.startsWith('/master') ? 'bg-slate-800/40 text-white' : 'text-slate-500 hover:bg-slate-800'
+            }`}
+          >
+            <div className="flex items-center gap-3">
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 7v10c0 2.21 3.58 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.58 4 8 4s8-1.79 8-4M4 7c0-2.21 3.58-4 8-4s8 1.79 8 4m0 5c0 2.21-3.58 4-8 4s-8-1.79-8-4" />
+              </svg>
+              <span className="text-xs font-black tracking-widest uppercase">Master Data</span>
+            </div>
+            <svg className={`w-4 h-4 transition-transform ${openMaster ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+
+          {openMaster && (
+            <div className="mt-1 mb-2 space-y-1 bg-slate-800/10 rounded-2xl py-2">
+              {masterMenus.map((sub) => (
+                <Link key={sub.path} to={sub.path} className={subMenuClass(sub.path)}>
+                  {sub.name}
+                </Link>
+              ))}
+            </div>
+          )}
+
+          {/* Wallets */}
+          <Link to="/wallets" className={menuClass(isWalletActive)}>
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+            </svg>
+            <span className="text-xs font-black tracking-widest uppercase">My Wallets</span>
+          </Link>
+
+          {/* Telegram */}
+          <Link to="/configuration/telegram" className={menuClass(isTelegramActive)}>
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+            </svg>
+            <span className="text-xs font-black tracking-widest uppercase">Telegram</span>
+          </Link>
         </div>
 
       </nav>
