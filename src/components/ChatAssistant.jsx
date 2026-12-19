@@ -150,6 +150,20 @@ export default function ChatAssistant() {
     }
   };
 
+  const handleConnectTelegram = async () => {
+    try {
+      const res = await axios.post('/telegram/link-token');
+      if (res.data?.url) {
+        window.open(res.data.url, '_blank', 'noopener,noreferrer');
+      }
+    } catch {
+      setMessages((prev) => [
+        ...prev,
+        { role: 'bot', text: 'Gagal membuat link Telegram. Silakan coba lagi.' },
+      ]);
+    }
+  };
+
   return (
     <div className="fixed bottom-5 right-5 z-50">
       {!open ? (
@@ -165,6 +179,14 @@ export default function ChatAssistant() {
           <div className="flex items-center justify-between bg-emerald-600 px-4 py-3 text-white">
             <span className="font-semibold">UangGue Assistant</span>
             <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={handleConnectTelegram}
+                className="rounded bg-white/15 px-2 py-0.5 text-xs hover:bg-white/25"
+                title="Hubungkan ke Bot Telegram"
+              >
+                Telegram
+              </button>
               {draft && (
                 <button
                   type="button"
