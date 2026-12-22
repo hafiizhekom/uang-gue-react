@@ -27,6 +27,16 @@ const navItems = [
     ),
   },
   {
+    label: 'Chat',
+    path: '/chat',
+    icon: (
+      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"
+          d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+      </svg>
+    ),
+  },
+  {
     label: 'Wallet',
     path: '/wallets',
     icon: (
@@ -66,6 +76,7 @@ export default function MobileLayout({ children }) {
 
   const isMoreActive = 
     location.pathname.startsWith('/master') ||
+    location.pathname.startsWith('/configuration') ||
     location.pathname.startsWith('/log') ||
     location.pathname.startsWith('/report') ||
     location.pathname === '/projects';
@@ -78,20 +89,20 @@ export default function MobileLayout({ children }) {
 
   return (
     <div className="flex flex-col min-h-screen bg-slate-50 text-slate-900 font-sans">
-      <main className="flex-1 overflow-y-auto pb-20">
+      <main className={`flex-1 overflow-y-auto ${location.pathname === '/chat' ? 'pb-16' : 'pb-20'}`}>
         {children}
       </main>
 
       {/* ── BOTTOM NAVIGATION ── */}
       <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-100 z-40 safe-area-pb shadow-lg">
-        <div className="flex items-center justify-around px-2 py-2">
+        <div className="flex items-center justify-around px-1 py-2">
           {navItems.map((item) => {
             const active = isActive(item);
             return (
               <Link
                 key={item.path}
                 to={item.path}
-                className="flex flex-col items-center gap-1 px-3 py-1.5 rounded-2xl transition-all"
+                className="flex flex-col items-center gap-1 px-2 py-1.5 rounded-2xl transition-all"
               >
                 <span className={active ? 'text-emerald-500' : 'text-slate-400'}>
                   {item.icon}
@@ -106,7 +117,7 @@ export default function MobileLayout({ children }) {
           {/* MORE BUTTON */}
           <button
             onClick={() => setMoreModalOpen(true)}
-            className="flex flex-col items-center gap-1 px-3 py-1.5 rounded-2xl transition-all"
+            className="flex flex-col items-center gap-1 px-2 py-1.5 rounded-2xl transition-all"
           >
             <span className={isMoreActive || moreModalOpen ? 'text-emerald-500' : 'text-slate-400'}>
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -159,25 +170,11 @@ export default function MobileLayout({ children }) {
 
             {/* Menu List */}
             <div className="space-y-3">
-              {/* 1. Master Data (Langsung Navigate ke /master, Tanpa Sub-menu) */}
-              <button
-                onClick={() => { setMoreModalOpen(false); navigate('/master'); }}
-                className="w-full flex items-center justify-between p-4 bg-white rounded-2xl border border-slate-200/80 shadow-sm font-black text-sm uppercase tracking-wider text-slate-800 text-left active:scale-95 transition-all hover:bg-slate-100/50"
-              >
-                <div className="flex items-center gap-3">
-                  <span className="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-500 flex items-center justify-center">
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M4 7v10c0 2.21 3.58 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.58 4 8 4s8-1.79 8-4M4 7c0-2.21 3.58-4 8-4s8 1.79 8 4" />
-                    </svg>
-                  </span>
-                  Master Data
-                </div>
-                <svg className="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-                </svg>
-              </button>
+              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 px-1">
+                Activity
+              </p>
 
-              {/* 2. Projects */}
+              {/* 1. Projects */}
               <button
                 onClick={() => { setMoreModalOpen(false); navigate('/projects'); }}
                 className="w-full flex items-center justify-between p-4 bg-white rounded-2xl border border-slate-200/80 shadow-sm font-black text-sm uppercase tracking-wider text-slate-800 text-left active:scale-95 transition-all hover:bg-slate-100/50"
@@ -195,7 +192,7 @@ export default function MobileLayout({ children }) {
                 </svg>
               </button>
 
-              {/* 3. Activity Log */}
+              {/* 2. Activity Log */}
               <button
                 onClick={() => { setMoreModalOpen(false); navigate('/log'); }}
                 className="w-full flex items-center justify-between p-4 bg-white rounded-2xl border border-slate-200/80 shadow-sm font-black text-sm uppercase tracking-wider text-slate-800 text-left active:scale-95 transition-all hover:bg-slate-100/50"
@@ -249,6 +246,46 @@ export default function MobileLayout({ children }) {
                   </div>
                 )}
               </div>
+
+              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 px-1 pt-2">
+                Configuration
+              </p>
+
+              {/* 4. Master Data */}
+              <button
+                onClick={() => { setMoreModalOpen(false); navigate('/master'); }}
+                className="w-full flex items-center justify-between p-4 bg-white rounded-2xl border border-slate-200/80 shadow-sm font-black text-sm uppercase tracking-wider text-slate-800 text-left active:scale-95 transition-all hover:bg-slate-100/50"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-500 flex items-center justify-center">
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M4 7v10c0 2.21 3.58 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.58 4 8 4s8-1.79 8-4M4 7c0-2.21 3.58-4 8-4s8 1.79 8 4" />
+                    </svg>
+                  </span>
+                  Master Data
+                </div>
+                <svg className="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+
+              {/* 5. Telegram */}
+              <button
+                onClick={() => { setMoreModalOpen(false); navigate('/configuration/telegram'); }}
+                className="w-full flex items-center justify-between p-4 bg-white rounded-2xl border border-slate-200/80 shadow-sm font-black text-sm uppercase tracking-wider text-slate-800 text-left active:scale-95 transition-all hover:bg-slate-100/50"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="w-9 h-9 rounded-xl bg-sky-50 text-sky-500 flex items-center justify-center">
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                    </svg>
+                  </span>
+                  Telegram
+                </div>
+                <svg className="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
             </div>
           </div>
 
