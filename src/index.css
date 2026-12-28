@@ -4,3 +4,11 @@
 body {
   @apply bg-slate-50 text-slate-900 antialiased;
 }
+
+/* Fix iOS Safari native datepicker rendering */
+input[type="date"] {
+  -webkit-appearance: none;
+  appearance: none;
+  min-height: 2.75rem;
+  box-sizing: border-box;
+}

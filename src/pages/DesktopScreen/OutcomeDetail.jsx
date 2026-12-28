@@ -94,6 +94,52 @@ export default function OutcomeDetail() {
         setDetails(details.filter(d => d.id !== id));
     };
 
+    const handleDuplicateRow = (row) => {
+        setSortConfig({ key: null, direction: 'asc' });
+        const newRow = {
+            ...row,
+            id: `temp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            tags: [...(row.tags || [])],
+            isNew: true,
+        };
+        setDetails(prev => {
+            const idx = prev.findIndex(d => d.id === row.id);
+            if (idx === -1) return [newRow, ...prev];
+            const next = [...prev];
+            next.splice(idx + 1, 0, newRow);
+            return next;
+        });
+    };
+
+    const hasUnsavedChanges = useMemo(() => {
+        return JSON.stringify(details) !== JSON.stringify(originalDetails);
+    }, [details, originalDetails]);
+
+    useEffect(() => {
+        const handleBeforeUnload = (e) => {
+            if (!hasUnsavedChanges) return;
+            e.preventDefault();
+            e.returnValue = '';
+        };
+        const handleLinkClick = (e) => {
+            if (!hasUnsavedChanges) return;
+            const anchor = e.target.closest('a[href]');
+            if (!anchor) return;
+            const href = anchor.getAttribute('href');
+            if (!href || href.startsWith('#') || anchor.target === '_blank') return;
+            if (!window.confirm('Ada perubahan yang belum disimpan. Yakin ingin keluar dari halaman ini?')) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+        };
+        window.addEventListener('beforeunload', handleBeforeUnload);
+        document.addEventListener('click', handleLinkClick, true);
+        return () => {
+            window.removeEventListener('beforeunload', handleBeforeUnload);
+            document.removeEventListener('click', handleLinkClick, true);
+        };
+    }, [hasUnsavedChanges]);
+
     // --- BATCH SAVE LOGIC ---
     const handleSaveAll = async () => {
         if (submitting) return;
@@ -591,9 +637,17 @@ export default function OutcomeDetail() {
                                         <input type="text" value={row.note} onChange={(e) => handleInputChange(row.id, 'note', e.target.value)} className="w-full bg-transparent border-none focus:ring-0 text-[11px] text-slate-500 p-3" />
                                     </td>
                                     <td className="p-2 text-center">
-                                        <button onClick={() => handleRemoveRow(row.id)} className="p-2 text-rose-300 hover:text-rose-600 transition-colors">
-                                            <svg className="w-4 h-4 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="3"><path d="M6 18L18 6M6 6l12 12" /></svg>
-                                        </button>
+                                        <div className="flex items-center justify-center gap-1">
+                                            <button onClick={() => handleDuplicateRow(row)} title="Duplicate row" className="p-2 text-slate-300 hover:text-emerald-600 transition-colors">
+                                                <svg className="w-4 h-4 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2.2">
+                                                    <rect x="9" y="9" width="13" height="13" rx="2" />
+                                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                                                </svg>
+                                            </button>
+                                            <button onClick={() => handleRemoveRow(row.id)} title="Remove row" className="p-2 text-rose-300 hover:text-rose-600 transition-colors">
+                                                <svg className="w-4 h-4 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="3"><path d="M6 18L18 6M6 6l12 12" /></svg>
+                                            </button>
+                                        </div>
                                     </td>
                                 </tr>
                             ))}

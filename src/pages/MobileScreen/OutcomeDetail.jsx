@@ -112,6 +112,53 @@ export default function OutcomeDetail() {
         if (expandedId === id) setExpandedId(null);
     };
 
+    const handleDuplicateRow = (row) => {
+        const newId = `temp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+        const newRow = {
+            ...row,
+            id: newId,
+            tags: [...(row.tags || [])],
+            isNew: true,
+        };
+        setDetails(prev => {
+            const idx = prev.findIndex(d => d.id === row.id);
+            if (idx === -1) return [newRow, ...prev];
+            const next = [...prev];
+            next.splice(idx + 1, 0, newRow);
+            return next;
+        });
+        setExpandedId(newId);
+    };
+
+    const hasUnsavedChanges = useMemo(() => {
+        return JSON.stringify(details) !== JSON.stringify(originalDetails);
+    }, [details, originalDetails]);
+
+    useEffect(() => {
+        const handleBeforeUnload = (e) => {
+            if (!hasUnsavedChanges) return;
+            e.preventDefault();
+            e.returnValue = '';
+        };
+        const handleLinkClick = (e) => {
+            if (!hasUnsavedChanges) return;
+            const anchor = e.target.closest('a[href]');
+            if (!anchor) return;
+            const href = anchor.getAttribute('href');
+            if (!href || href.startsWith('#') || anchor.target === '_blank') return;
+            if (!window.confirm('Ada perubahan yang belum disimpan. Yakin ingin keluar dari halaman ini?')) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+        };
+        window.addEventListener('beforeunload', handleBeforeUnload);
+        document.addEventListener('click', handleLinkClick, true);
+        return () => {
+            window.removeEventListener('beforeunload', handleBeforeUnload);
+            document.removeEventListener('click', handleLinkClick, true);
+        };
+    }, [hasUnsavedChanges]);
+
     const handleSaveAll = async () => {
         if (submitting) return;
         setSubmitting(true);
@@ -364,6 +411,10 @@ export default function OutcomeDetail() {
                                         <button onClick={() => setExpandedId(null)}
                                             className="flex-1 py-2.5 rounded-xl border border-slate-200 text-[10px] font-black uppercase tracking-widest text-slate-400 active:bg-slate-100 transition-all">
                                             Done
+                                        </button>
+                                        <button onClick={() => handleDuplicateRow(row)}
+                                            className="px-4 py-2.5 rounded-xl bg-emerald-50 text-emerald-600 text-[10px] font-black uppercase tracking-widest active:scale-95 transition-all">
+                                            Duplicate
                                         </button>
                                         <button onClick={() => handleRemoveRow(row.id)}
                                             className="px-4 py-2.5 rounded-xl bg-rose-50 text-rose-500 text-[10px] font-black uppercase tracking-widest active:scale-95 transition-all">
