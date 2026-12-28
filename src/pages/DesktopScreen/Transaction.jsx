@@ -170,7 +170,7 @@ export default function Transaction() {
             master_outcome_type_id: '',
             title: '', 
             amount: '', 
-            date: dateLimits.min || new Date().toISOString().split('T')[0], 
+            date: new Date().toISOString().split('T')[0],
             has_detail: false,
         });
         setShowModal(true);

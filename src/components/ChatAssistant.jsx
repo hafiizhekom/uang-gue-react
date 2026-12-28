@@ -33,12 +33,12 @@ export default function ChatAssistant() {
           onClick={() => setOpen(true)}
           className="rounded-full bg-emerald-600 px-4 py-3 text-sm font-semibold text-white shadow-lg hover:bg-emerald-700"
         >
-          💬 Chat Catat
+          💬 Chat Assistant
         </button>
       ) : (
         <div className="flex h-[480px] w-80 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl sm:w-96">
           <div className="flex items-center justify-between bg-emerald-600 px-4 py-3 text-white">
-            <span className="font-semibold">UangGue Assistant</span>
+            <span className="font-semibold">Quick Transaction Assistant</span>
             <div className="flex items-center gap-3">
               {draft && (
                 <button

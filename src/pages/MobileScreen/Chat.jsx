@@ -34,10 +34,10 @@ export default function Chat() {
       <div className="flex shrink-0 items-center justify-between rounded-b-[2rem] bg-emerald-500 px-5 pb-5 pt-10 shadow-sm">
         <div>
           <p className="text-[9px] font-black uppercase tracking-widest text-emerald-100/70">
-            AI Assistant
+            Chat Assistant
           </p>
           <h1 className="mt-0.5 text-xl font-black tracking-tighter text-white">
-            Chat Catat
+            Quick Transaction Assistant
           </h1>
         </div>
         {draft && (
